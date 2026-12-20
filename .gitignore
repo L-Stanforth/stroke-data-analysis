@@ -1,1 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Secrets and OS files
 .env
+.DS_Store
+
+# Generated data
+data/processed/
+
+# Generated reports: keep the markdown, metrics and figures the README links to
+reports/*
+!reports/*.md
+!reports/metrics.json
+!reports/figures/
+reports/figures/*
+!reports/figures/*.png
