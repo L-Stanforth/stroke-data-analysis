@@ -3,14 +3,12 @@
 import logging
 from pathlib import Path
 
-import matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
 
-matplotlib.use("Agg")  # headless backend: no display needed (CI, servers)
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
+from stroke.config import FIGURES_DIR, REPORTS_DIR, TARGET
 
-from stroke.config import FIGURES_DIR, REPORTS_DIR, TARGET  # noqa: E402
-
+plt.switch_backend("Agg")  # headless backend: no display needed (CI, servers)
 logger = logging.getLogger(__name__)
 
 AGE_BINS = [0, 18, 40, 60, 80, float("inf")]
