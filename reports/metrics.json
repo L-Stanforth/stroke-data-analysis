@@ -1,0 +1,89 @@
+{
+  "random_state": 42,
+  "n_train": 4087,
+  "n_test": 1022,
+  "prevalence": 0.0487,
+  "selection_metric": "pr_auc",
+  "best_model": "logistic_regression",
+  "cv": {
+    "dummy_baseline": {
+      "roc_auc": {
+        "mean": 0.502,
+        "std": 0.0086
+      },
+      "pr_auc": {
+        "mean": 0.0492,
+        "std": 0.0006
+      },
+      "recall": {
+        "mean": 0.0504,
+        "std": 0.0164
+      },
+      "precision": {
+        "mean": 0.0526,
+        "std": 0.0166
+      },
+      "f1": {
+        "mean": 0.0515,
+        "std": 0.0165
+      }
+    },
+    "logistic_regression": {
+      "roc_auc": {
+        "mean": 0.8389,
+        "std": 0.0196
+      },
+      "pr_auc": {
+        "mean": 0.1921,
+        "std": 0.0437
+      },
+      "recall": {
+        "mean": 0.8191,
+        "std": 0.0533
+      },
+      "precision": {
+        "mean": 0.1386,
+        "std": 0.0108
+      },
+      "f1": {
+        "mean": 0.237,
+        "std": 0.0179
+      }
+    },
+    "hist_gradient_boosting": {
+      "roc_auc": {
+        "mean": 0.8153,
+        "std": 0.0328
+      },
+      "pr_auc": {
+        "mean": 0.1819,
+        "std": 0.0362
+      },
+      "recall": {
+        "mean": 0.2714,
+        "std": 0.0716
+      },
+      "precision": {
+        "mean": 0.1936,
+        "std": 0.0423
+      },
+      "f1": {
+        "mean": 0.2246,
+        "std": 0.0528
+      }
+    }
+  },
+  "test": {
+    "roc_auc": 0.8393,
+    "pr_auc": 0.2593,
+    "recall": 0.8,
+    "precision": 0.1347,
+    "f1": 0.2305,
+    "confusion_matrix": {
+      "true_negative": 715,
+      "false_positive": 257,
+      "false_negative": 10,
+      "true_positive": 40
+    }
+  }
+}
