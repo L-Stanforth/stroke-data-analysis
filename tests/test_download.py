@@ -5,7 +5,7 @@ import zipfile
 
 import pytest
 
-from stroke import download
+from stroke import cli, download
 from stroke.data import DataLoadError
 
 CSV_BYTES = b"col_a,col_b\n1,2\n"
@@ -100,3 +100,29 @@ def test_download_raw_wraps_network_errors(tmp_path, monkeypatch):
     monkeypatch.setattr(download.urllib.request, "urlopen", offline)
     with pytest.raises(DataLoadError, match="Could not download"):
         download.download_raw(tmp_path / "data.csv")
+
+
+def test_verify_raw_accepts_matching_file(tmp_path, monkeypatch):
+    path = tmp_path / "data.csv"
+    path.write_bytes(CSV_BYTES)
+    monkeypatch.setattr(download, "EXPECTED_SHA256", CSV_SHA)
+    assert download.verify_raw(path) == path
+
+
+def test_verify_raw_rejects_edited_file(tmp_path, monkeypatch):
+    path = tmp_path / "data.csv"
+    path.write_bytes(b"edited")
+    monkeypatch.setattr(download, "EXPECTED_SHA256", CSV_SHA)
+    with pytest.raises(DataLoadError, match="--force"):
+        download.verify_raw(path)
+
+
+def test_verify_raw_rejects_missing_file(tmp_path):
+    with pytest.raises(DataLoadError, match="stroke download"):
+        download.verify_raw(tmp_path / "missing.csv")
+
+
+def test_cli_all_stops_when_csv_does_not_verify(monkeypatch):
+    # Whether or not data/raw holds the real CSV, it can't match this hash.
+    monkeypatch.setattr(download, "EXPECTED_SHA256", "0" * 64)
+    assert cli.main(["all"]) == 1

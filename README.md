@@ -53,7 +53,9 @@ Models: a stratified dummy baseline, logistic regression (`class_weight="balance
 
 ![Confusion matrix and PR curve](reports/figures/model_test_results.png)
 
-The models clearly beat chance (PR-AUC about 4-5x the 0.049 baseline), but precision is low: at this threshold most flagged patients did not have a stroke. That trade-off is typical of rare outcomes with weak features and is exactly why accuracy is the wrong yardstick here.
+The models clearly beat chance (CV PR-AUC about 4x the 0.049 baseline, 5x on the small test set), but precision is low: at this threshold most flagged patients did not have a stroke. That trade-off is typical of rare outcomes with weak features and is exactly why accuracy is the wrong yardstick here.
+
+Logistic regression and gradient boosting are statistically indistinguishable on PR-AUC: the gap (0.192 vs 0.182) is about a quarter of one fold-to-fold standard deviation (0.044 and 0.036). The pipeline picks the higher mean, and logistic regression is also the simpler model to explain. Its much higher recall (0.82 vs 0.27) mostly reflects where the 0.5 threshold falls for each model, not a better model.
 
 ### Why PR-AUC and recall rather than accuracy?
 Always predicting "no stroke" scores about 95% accuracy while finding nobody. PR-AUC (average precision) focuses on the rare positive class, and a no-skill model scores roughly the prevalence (0.049), which makes the baseline easy to interpret. Recall shows how many strokes are caught. ROC-AUC is reported too but looks flattering on imbalanced data.
