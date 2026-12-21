@@ -7,11 +7,22 @@ __pycache__/
 *.egg-info/
 .ipynb_checkpoints/
 
-# Secrets and OS files
+# Secrets, keys and local tool settings
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.claude/settings.local.json
+
+# OS files
 .DS_Store
 
-# Generated data
+# Data: the Kaggle CSV is downloaded by `stroke download`, never committed
+# (its licence doesn't allow redistribution)
+data/raw/
 data/processed/
 
 # Generated reports: keep the markdown, metrics and figures the README links to
