@@ -21,7 +21,7 @@ __pycache__/
 .DS_Store
 
 # Data: the Kaggle CSV is downloaded by `stroke download`, never committed
-# (its licence doesn't allow redistribution)
+# (its licence doesn't clearly allow redistribution)
 data/raw/
 data/processed/
 

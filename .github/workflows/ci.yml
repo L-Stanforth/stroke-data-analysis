@@ -20,7 +20,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      # The Kaggle CSV isn't committed (its licence doesn't allow redistribution), so CI
+      # The Kaggle CSV isn't committed (its licence doesn't clearly allow redistribution), so CI
       # downloads it and checks its SHA-256 before the tests and smoke run use it.
       - name: Download the dataset
         run: uv run stroke download
