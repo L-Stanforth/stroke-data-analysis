@@ -58,16 +58,39 @@ def test_download_raw_writes_file(tmp_path, monkeypatch):
     assert not dest.with_suffix(".csv.tmp").exists()
 
 
-def test_download_raw_skips_existing_file(tmp_path, monkeypatch):
+def fail_if_called(*args, **kwargs):
+    raise AssertionError("should not download")
+
+
+def test_download_raw_skips_existing_verified_file(tmp_path, monkeypatch):
     dest = tmp_path / "data.csv"
-    dest.write_bytes(b"existing")
+    dest.write_bytes(CSV_BYTES)
+    monkeypatch.setattr(download.urllib.request, "urlopen", fail_if_called)
+    monkeypatch.setattr(download, "EXPECTED_SHA256", CSV_SHA)
+    assert download.download_raw(dest) == dest
+    assert dest.read_bytes() == CSV_BYTES
 
-    def fail(*args, **kwargs):
-        raise AssertionError("should not download")
 
-    monkeypatch.setattr(download.urllib.request, "urlopen", fail)
-    download.download_raw(dest)
-    assert dest.read_bytes() == b"existing"
+def test_download_raw_rejects_existing_file_that_does_not_verify(tmp_path, monkeypatch):
+    dest = tmp_path / "data.csv"
+    dest.write_bytes(b"edited")
+    monkeypatch.setattr(download.urllib.request, "urlopen", fail_if_called)
+    monkeypatch.setattr(download, "EXPECTED_SHA256", CSV_SHA)
+    with pytest.raises(DataLoadError, match="--force"):
+        download.download_raw(dest)
+    assert dest.read_bytes() == b"edited"
+
+
+def test_download_raw_force_replaces_existing_file(tmp_path, monkeypatch):
+    dest = tmp_path / "data.csv"
+    dest.write_bytes(b"edited")
+    archive = make_zip("data.csv", CSV_BYTES)
+    monkeypatch.setattr(
+        download.urllib.request, "urlopen", lambda url, timeout: FakeResponse(archive)
+    )
+    monkeypatch.setattr(download, "EXPECTED_SHA256", CSV_SHA)
+    download.download_raw(dest, force=True)
+    assert dest.read_bytes() == CSV_BYTES
 
 
 def test_download_raw_wraps_network_errors(tmp_path, monkeypatch):

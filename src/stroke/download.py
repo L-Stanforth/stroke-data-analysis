@@ -57,16 +57,23 @@ def extract_csv(archive: bytes, member: str, expected_sha256: str | None = None)
 def download_raw(dest: Path = RAW_CSV, url: str = DOWNLOAD_URL, force: bool = False) -> Path:
     """Download and verify the raw CSV, writing it to ``dest``.
 
-    Skips the download when ``dest`` already exists, unless ``force`` is set.
+    When ``dest`` already exists and ``force`` isn't set, the existing file is checked
+    against the pinned SHA-256 instead of downloading it again.
     The file is written to a temporary name first, so a failed run never leaves a
     partial CSV behind.
 
     Raises:
-        DataLoadError: if the download fails or the file doesn't verify.
+        DataLoadError: if the download fails, or the downloaded or existing file doesn't verify.
     """
     dest = Path(dest)
     if dest.exists() and not force:
-        logger.info("%s already exists; skipping download (use --force to replace)", dest.name)
+        actual = sha256_of(dest.read_bytes())
+        if actual != EXPECTED_SHA256:
+            raise DataLoadError(
+                f"{dest} doesn't match the pinned SHA-256 (got {actual}). "
+                "Re-run with --force to replace it with a fresh download."
+            )
+        logger.info("%s already exists and verifies; skipping download", dest.name)
         return dest
     logger.info("Downloading %s from Kaggle", KAGGLE_DATASET)
     try:
