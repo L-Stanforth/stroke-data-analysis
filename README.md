@@ -101,7 +101,7 @@ Outputs are written to `reports/` and are deterministic (fixed `RANDOM_STATE`).
 
 [Stroke Prediction Dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset) by fedesoriano on Kaggle: 5,110 rows, 12 columns (age, gender, hypertension, heart disease, marital status, work and residence type, average glucose level, BMI, smoking status and a binary stroke outcome).
 
-The CSV is **not committed** to this repository: its Kaggle licence is listed as "Data files © Original Authors", which doesn't grant permission to redistribute it. `uv run stroke download` fetches it from Kaggle (no account or API token needed for public datasets) and checks it against a pinned SHA-256, so every run uses exactly the data the reports in `reports/` were built on.
+The CSV is **not committed** to this repository: its Kaggle licence is listed as "Data files © Original Authors", which doesn't clearly allow redistribution. `uv run stroke download` fetches it from Kaggle (no account or API token needed for public datasets) and checks it against a pinned SHA-256, so every run uses exactly the data the reports in `reports/` were built on.
 
 ## Limitations
 
