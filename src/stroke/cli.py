@@ -1,4 +1,4 @@
-"""Command-line interface: ``stroke eda | train | all``."""
+"""Command-line interface: ``stroke download | eda | train | all``."""
 
 import argparse
 import logging
@@ -7,6 +7,7 @@ from collections.abc import Sequence
 
 from stroke.clean import clean
 from stroke.data import DataLoadError, load_raw
+from stroke.download import download_raw
 from stroke.eda import run_eda
 from stroke.model import run_training
 
@@ -23,6 +24,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="logging verbosity (default: INFO)",
     )
     sub = parser.add_subparsers(dest="command", required=True)
+    download = sub.add_parser("download", help="download and verify the Kaggle CSV into data/raw/")
+    download.add_argument("--force", action="store_true", help="replace an existing CSV")
     sub.add_parser("eda", help="write the EDA summary and figures to reports/")
     sub.add_parser("train", help="cross-validate models and write metrics to reports/")
     sub.add_parser("all", help="run eda then train")
@@ -36,6 +39,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         level=args.log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
     try:
+        if args.command == "download":
+            download_raw(force=args.force)
+            return 0
         df = clean(load_raw())
     except DataLoadError as exc:
         logger.error("%s", exc)

@@ -5,6 +5,7 @@ Exploratory analysis and baseline classification models on the Kaggle stroke dat
 ## Commands
 ```bash
 uv sync --locked                 # install
+uv run stroke download           # fetch + SHA-256 check the Kaggle CSV (not committed)
 uv run stroke eda                # reports/eda_summary.md + figures
 uv run stroke train              # reports/metrics.json, model_report.md, figure
 uv run stroke all                # both; works from any directory
