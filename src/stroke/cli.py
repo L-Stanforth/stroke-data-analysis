@@ -7,7 +7,7 @@ from collections.abc import Sequence
 
 from stroke.clean import clean
 from stroke.data import DataLoadError, load_raw
-from stroke.download import download_raw
+from stroke.download import download_raw, verify_raw
 from stroke.eda import run_eda
 from stroke.model import run_training
 
@@ -42,7 +42,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "download":
             download_raw(force=args.force)
             return 0
-        df = clean(load_raw())
+        df = clean(load_raw(verify_raw()))
     except DataLoadError as exc:
         logger.error("%s", exc)
         return 1

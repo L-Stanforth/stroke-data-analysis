@@ -54,6 +54,24 @@ def extract_csv(archive: bytes, member: str, expected_sha256: str | None = None)
     return data
 
 
+def verify_raw(path: Path = RAW_CSV) -> Path:
+    """Check that the CSV at ``path`` matches the pinned SHA-256, so a run can't use other data.
+
+    Raises:
+        DataLoadError: if the file is missing or doesn't match.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise DataLoadError(f"Raw data file not found: {path}. Run `stroke download` first.")
+    actual = sha256_of(path.read_bytes())
+    if actual != EXPECTED_SHA256:
+        raise DataLoadError(
+            f"{path} doesn't match the pinned SHA-256 (got {actual}). "
+            "Re-run `stroke download --force` to replace it with a fresh download."
+        )
+    return path
+
+
 def download_raw(dest: Path = RAW_CSV, url: str = DOWNLOAD_URL, force: bool = False) -> Path:
     """Download and verify the raw CSV, writing it to ``dest``.
 
@@ -67,12 +85,7 @@ def download_raw(dest: Path = RAW_CSV, url: str = DOWNLOAD_URL, force: bool = Fa
     """
     dest = Path(dest)
     if dest.exists() and not force:
-        actual = sha256_of(dest.read_bytes())
-        if actual != EXPECTED_SHA256:
-            raise DataLoadError(
-                f"{dest} doesn't match the pinned SHA-256 (got {actual}). "
-                "Re-run with --force to replace it with a fresh download."
-            )
+        verify_raw(dest)
         logger.info("%s already exists and verifies; skipping download", dest.name)
         return dest
     logger.info("Downloading %s from Kaggle", KAGGLE_DATASET)
