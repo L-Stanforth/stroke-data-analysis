@@ -70,6 +70,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/L-Stanforth/stroke-data-analysis.git
 cd stroke-data-analysis
 uv sync --locked
+uv run stroke download # fetch the Kaggle CSV into data/raw/ (SHA-256 checked)
 uv run stroke all      # or: stroke eda / stroke train; add --log-level DEBUG for detail
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
@@ -81,14 +82,15 @@ Outputs are written to `reports/` and are deterministic (fixed `RANDOM_STATE`).
 
 ```
 .
-├── data/raw/                 # source CSV (Kaggle)
+├── data/raw/                 # Kaggle CSV, downloaded by `stroke download` (not committed)
 ├── src/stroke/
 │   ├── config.py             # paths, feature lists, random seed
+│   ├── download.py           # fetch the Kaggle CSV and verify its SHA-256
 │   ├── data.py               # load and validate (DataLoadError)
 │   ├── clean.py              # pure cleaning functions
 │   ├── eda.py                # stroke-rate tables, report, figures
 │   ├── model.py              # pipelines, CV, test evaluation, reports
-│   └── cli.py                # `stroke eda | train | all`
+│   └── cli.py                # `stroke download | eda | train | all`
 ├── tests/                    # pytest, small in-memory fixtures
 ├── reports/                  # generated: markdown, metrics.json, figures/
 ├── .github/workflows/ci.yml  # ruff + pytest + pipeline smoke test
@@ -97,7 +99,9 @@ Outputs are written to `reports/` and are deterministic (fixed `RANDOM_STATE`).
 
 ## Dataset
 
-[Stroke Prediction Dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset) by fedesoriano on Kaggle: 5,110 rows, 12 columns (age, gender, hypertension, heart disease, marital status, work and residence type, average glucose level, BMI, smoking status and a binary stroke outcome). Please check the licence and terms on the Kaggle page before reusing the data.
+[Stroke Prediction Dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset) by fedesoriano on Kaggle: 5,110 rows, 12 columns (age, gender, hypertension, heart disease, marital status, work and residence type, average glucose level, BMI, smoking status and a binary stroke outcome).
+
+The CSV is **not committed** to this repository: its Kaggle licence is listed as "Data files © Original Authors", which doesn't grant permission to redistribute it. `uv run stroke download` fetches it from Kaggle (no account or API token needed for public datasets) and checks it against a pinned SHA-256, so every run uses exactly the data the reports in `reports/` were built on.
 
 ## Limitations
 
@@ -113,3 +117,7 @@ Outputs are written to `reports/` and are deterministic (fixed `RANDOM_STATE`).
 - Calibrate predicted probabilities and tune the decision threshold for a chosen recall target.
 - Add SHAP explanations for the models.
 - Repeat cross-validation with more seeds to quantify variance, and try regularisation or feature engineering.
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE). The dataset is not part of this repository and keeps its own terms (see [Dataset](#dataset)).

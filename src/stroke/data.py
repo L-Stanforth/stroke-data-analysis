@@ -26,7 +26,7 @@ def load_raw(path: Path = RAW_CSV) -> pd.DataFrame:
     try:
         df = pd.read_csv(path)
     except FileNotFoundError as exc:
-        raise DataLoadError(f"Data file not found: {path}") from exc
+        raise DataLoadError(f"Data file not found: {path}. Run `stroke download` first.") from exc
     except (pd.errors.EmptyDataError, pd.errors.ParserError) as exc:
         raise DataLoadError(f"Could not read {path}: {exc}") from exc
 
