@@ -1,6 +1,6 @@
 [project]
 name = "stroke"
-version = "0.1.0"
+version = "1.0.0"
 description = "Exploratory analysis and baseline stroke-risk classification models (not a clinical tool)."
 readme = "README.md"
 requires-python = ">=3.12"

@@ -150,9 +150,14 @@ The CSV is **not committed** to this repository: its Kaggle licence is listed as
 - No external validation; the data's origin and collection process are not well documented.
 - Precision is low at the chosen threshold. The 80% recall target is a project choice, not a clinical one.
 
-## Next steps
+## Out of scope, and why
 
-- Try regularisation or feature engineering.
+This project is finished. These were considered and left out:
+
+- **More models or feature engineering:** with 249 strokes, the noise between folds is bigger than the likely gain.
+- **SHAP:** it explains models that can't be read directly. Odds ratios do that job here without another dependency.
+- **A separate calibration step:** it was tried, and it added nothing over removing the class weighting (cross-validated Brier score 0.043 either way).
+- **Serving the model as an API:** this is not a clinical tool, so it shouldn't look like one.
 
 ## Licence
 
