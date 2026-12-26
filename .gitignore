@@ -25,6 +25,10 @@ __pycache__/
 data/raw/
 data/processed/
 
+# Local MLflow store (`stroke train --track`)
+mlflow.db
+mlruns/
+
 # Generated reports: keep the markdown, metrics and figures the README links to
 reports/*
 !reports/*.md

@@ -85,7 +85,7 @@ Always predicting "no stroke" scores about 95% accuracy while finding nobody. PR
 
 ## Tech stack
 
-Python 3.12, pandas, scikit-learn, matplotlib, pytest, ruff, uv, GitHub Actions.
+Python 3.12, pandas, scikit-learn, MLflow (optional), matplotlib, pytest, ruff, uv, GitHub Actions.
 
 ## Setup, run and test
 
@@ -103,6 +103,18 @@ uv run ruff check . && uv run ruff format --check .
 
 Outputs are written to `reports/` and are deterministic (fixed `RANDOM_STATE`).
 
+### Track runs with MLflow (optional)
+
+```bash
+uv sync --locked --extra tracking
+uv run stroke train --track
+uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5001 # then open http://localhost:5001
+```
+
+Each tracked run logs its settings, metrics, reports and fitted model, so runs can be compared side by side. Everything stays on your machine: the store is a local SQLite file, no patient rows are logged, and MLflow's usage reporting is switched off when a run is logged. To switch it off for the UI as well, set `MLFLOW_DISABLE_TELEMETRY=true`. Models are saved in the `skops` format, which is safer to load than pickle.
+
+![Two runs compared in MLflow](docs/mlflow_runs.png)
+
 ## Project structure
 
 ```
@@ -116,6 +128,7 @@ Outputs are written to `reports/` and are deterministic (fixed `RANDOM_STATE`).
 │   ├── eda.py                # stroke-rate tables, report, figures
 │   ├── model.py              # pipelines, CV, test evaluation, reports
 │   ├── explain.py            # odds ratios with bootstrap intervals
+│   ├── tracking.py           # optional MLflow logging
 │   └── cli.py                # `stroke download | eda | train | all`
 ├── tests/                    # pytest, small in-memory fixtures
 ├── reports/                  # generated: markdown, metrics.json, figures/
@@ -139,7 +152,6 @@ The CSV is **not committed** to this repository: its Kaggle licence is listed as
 
 ## Next steps
 
-- Track experiments with MLflow.
 - Try regularisation or feature engineering.
 
 ## Licence
