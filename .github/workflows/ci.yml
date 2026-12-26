@@ -32,3 +32,7 @@ jobs:
       - run: uv run pytest -rs
       - name: Smoke test the full pipeline
         run: uv run stroke all
+      # The committed results must be what the code produces. Charts are left out because PNG
+      # bytes can differ between operating systems.
+      - name: Check the committed reports are up to date
+        run: git diff --exit-code -- 'reports/*.md' reports/metrics.json

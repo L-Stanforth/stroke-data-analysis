@@ -5,85 +5,77 @@
   "prevalence": 0.0487,
   "selection_metric": "pr_auc",
   "best_model": "logistic_regression",
+  "target_recall": 0.8,
+  "threshold": 0.051,
   "cv": {
     "dummy_baseline": {
       "roc_auc": {
-        "mean": 0.502,
-        "std": 0.0086
+        "mean": 0.5,
+        "std": 0.0
       },
       "pr_auc": {
-        "mean": 0.0492,
-        "std": 0.0006
+        "mean": 0.0487,
+        "std": 0.0005
       },
-      "recall": {
-        "mean": 0.0504,
-        "std": 0.0164
-      },
-      "precision": {
-        "mean": 0.0526,
-        "std": 0.0166
-      },
-      "f1": {
-        "mean": 0.0515,
-        "std": 0.0165
+      "brier": {
+        "mean": 0.0463,
+        "std": 0.0004
       }
     },
     "logistic_regression": {
       "roc_auc": {
-        "mean": 0.8389,
-        "std": 0.0196
+        "mean": 0.8381,
+        "std": 0.022
       },
       "pr_auc": {
-        "mean": 0.1921,
-        "std": 0.0437
+        "mean": 0.1825,
+        "std": 0.0295
       },
-      "recall": {
-        "mean": 0.8191,
-        "std": 0.0533
-      },
-      "precision": {
-        "mean": 0.1386,
-        "std": 0.0108
-      },
-      "f1": {
-        "mean": 0.237,
-        "std": 0.0179
+      "brier": {
+        "mean": 0.0431,
+        "std": 0.0013
       }
     },
     "hist_gradient_boosting": {
       "roc_auc": {
-        "mean": 0.8153,
-        "std": 0.0328
+        "mean": 0.8221,
+        "std": 0.0198
       },
       "pr_auc": {
-        "mean": 0.1819,
-        "std": 0.0362
+        "mean": 0.1776,
+        "std": 0.0291
       },
-      "recall": {
-        "mean": 0.2714,
-        "std": 0.0716
-      },
-      "precision": {
-        "mean": 0.1936,
-        "std": 0.0423
-      },
-      "f1": {
-        "mean": 0.2246,
-        "std": 0.0528
+      "brier": {
+        "mean": 0.0473,
+        "std": 0.0022
       }
     }
   },
+  "comparison": {
+    "best": "logistic_regression",
+    "runner_up": "hist_gradient_boosting",
+    "mean_difference": 0.005,
+    "folds_won": 27,
+    "folds": 50
+  },
   "test": {
-    "roc_auc": 0.8393,
-    "pr_auc": 0.2593,
-    "recall": 0.8,
-    "precision": 0.1347,
-    "f1": 0.2305,
+    "roc_auc": 0.8394,
+    "pr_auc": 0.2698,
+    "brier": 0.0407,
+    "mean_predicted_risk": 0.0502,
+    "stroke_rate": 0.0489,
+    "recall": 0.82,
+    "recall_95_interval": [
+      0.692,
+      0.9023
+    ],
+    "precision": 0.1349,
+    "flagged": 0.2975,
     "confusion_matrix": {
-      "true_negative": 715,
-      "false_positive": 257,
-      "false_negative": 10,
-      "true_positive": 40
+      "true_negative": 709,
+      "false_positive": 263,
+      "false_negative": 9,
+      "true_positive": 41
     }
   }
 }
