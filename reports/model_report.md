@@ -45,6 +45,32 @@ Patients are flagged at a predicted risk of **5.1%** or more. That is the highes
 
 ![Confusion matrix, PR curve and calibration](figures/model_test_results.png)
 
+## What the model links to stroke
+
+Odds ratios from the logistic regression, fitted on the training set, with 95% bootstrap intervals. Above 1 means higher odds of stroke with the other factors held equal. If the interval includes 1, the data doesn't show a clear link. Categories are compared with the most common one.
+
+| Factor | Odds ratio | 95% interval |
+|---|---|---|
+| Age, per 10 years | 2.04 | 1.85 to 2.28 |
+| Hypertension | 1.67 | 1.16 to 2.34 |
+| Smoking: smokes vs never smoked | 1.37 | 0.87 to 2.17 |
+| Ever married: No vs Yes | 1.28 | 0.75 to 1.96 |
+| Smoking: formerly smoked vs never smoked | 1.25 | 0.84 to 1.78 |
+| Average glucose, per 50 mg/dL | 1.23 | 1.08 to 1.39 |
+| Heart disease | 1.18 | 0.79 to 1.71 |
+| Smoking: Unknown vs never smoked | 1.17 | 0.75 to 1.74 |
+| Work type: children vs Private | 1.06 | 0.41 to 3.03 |
+| Gender: Male vs Female | 1.05 | 0.76 to 1.43 |
+| BMI, per 5 points | 1.00 | 0.90 to 1.12 |
+| Work type: Govt_job vs Private | 0.97 | 0.62 to 1.43 |
+| Residence: Rural vs Urban | 0.90 | 0.65 to 1.20 |
+| Work type: Never_worked vs Private | 0.84 | 0.62 to 1.12 |
+| Work type: Self-employed vs Private | 0.78 | 0.54 to 1.11 |
+
+![Odds ratios](figures/model_odds_ratios.png)
+
+These are associations, not causes: the data can't show that changing a factor would change the risk. The model also shrinks its estimates towards no link, so ratios for very small groups look more certain than they are.
+
 ## Why not accuracy?
 
 Only about 4.9% of patients had a stroke, so a model that always predicts 'no stroke' would score about 95.1% accuracy while finding nobody. Accuracy rewards that. PR-AUC (average precision) is used for model selection because it focuses on the rare positive class, and recall shows how many strokes are caught. ROC-AUC is reported for completeness but can look flattering on imbalanced data.

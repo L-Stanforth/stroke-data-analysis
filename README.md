@@ -16,6 +16,8 @@ flowchart LR
     C --> E[Stratified 80/20 split]
     E --> F[5-fold stratified CV on train, repeated 10 times<br/>impute, scale, encode inside pipeline]
     F --> G[Pick best model by PR-AUC]
+    G --> O[Odds ratios with 95% intervals]
+    O --> I
     G --> T[Choose threshold for 80% recall<br/>on out-of-fold training predictions]
     T --> H[Score on held-out test set]
     D --> I[reports/]
@@ -66,6 +68,18 @@ Logistic regression and gradient boosting are too close to separate on PR-AUC: l
 
 The test set had already been scored once by the earlier version with class weighting and a 0.5 threshold, which found 40 of the 50 strokes. The changes since then were chosen on training data only, but this is not a first look at the test set.
 
+### What the model links to stroke
+
+The logistic regression can be read directly as odds ratios. With the other factors held equal:
+
+- **Age matters most:** each extra 10 years roughly doubles the odds of stroke (2.04, 95% interval 1.85 to 2.28).
+- **Hypertension** goes with 1.67 times the odds (1.16 to 2.34), and **each extra 50 mg/dL of glucose** with 1.23 times (1.08 to 1.39).
+- **Nothing else shows a clear link.** The intervals for heart disease, smoking, BMI, gender, marriage, work and residence all include 1. Heart disease looked important in the raw rates above (17.0% vs 4.2%), but most of that gap goes once age is accounted for.
+
+![Odds ratios with 95% intervals](reports/figures/model_odds_ratios.png)
+
+These are associations, not causes. The intervals come from 1,000 bootstrap resamples of the training set.
+
 ### Why PR-AUC and recall rather than accuracy?
 Always predicting "no stroke" scores about 95% accuracy while finding nobody. PR-AUC (average precision) focuses on the rare positive class, and a no-skill model scores roughly the prevalence (0.049), which makes the baseline easy to interpret. Recall shows how many strokes are caught. ROC-AUC is reported too but looks flattering on imbalanced data.
 
@@ -101,6 +115,7 @@ Outputs are written to `reports/` and are deterministic (fixed `RANDOM_STATE`).
 │   ├── clean.py              # pure cleaning functions
 │   ├── eda.py                # stroke-rate tables, report, figures
 │   ├── model.py              # pipelines, CV, test evaluation, reports
+│   ├── explain.py            # odds ratios with bootstrap intervals
 │   └── cli.py                # `stroke download | eda | train | all`
 ├── tests/                    # pytest, small in-memory fixtures
 ├── reports/                  # generated: markdown, metrics.json, figures/
@@ -125,7 +140,6 @@ The CSV is **not committed** to this repository: its Kaggle licence is listed as
 ## Next steps
 
 - Track experiments with MLflow.
-- Add SHAP explanations for the models.
 - Try regularisation or feature engineering.
 
 ## Licence
