@@ -1,8 +1,20 @@
+import json
+
 import numpy as np
 import pytest
 
 from stroke.config import FEATURES, TARGET
-from stroke.model import build_models, build_preprocessor, evaluate_on_test, pick_best, split_data
+from stroke.model import (
+    build_models,
+    build_preprocessor,
+    compare_top_two,
+    evaluate_on_test,
+    pick_best,
+    run_training,
+    split_data,
+    threshold_for_recall,
+    wilson_interval,
+)
 
 
 def test_preprocessor_imputes_bmi_and_has_no_nan(synthetic_df):
@@ -61,10 +73,63 @@ def test_pick_best_uses_pr_auc():
     assert pick_best(cv) == "b"
 
 
-def test_evaluate_on_test_returns_confusion_matrix(synthetic_df):
+def test_threshold_is_the_highest_that_reaches_the_recall_target():
+    y = np.array([0, 0, 0, 0, 0, 1, 1, 1, 1, 1])
+    proba = np.array([0.1, 0.2, 0.3, 0.4, 0.55, 0.05, 0.35, 0.5, 0.6, 0.7])
+    assert threshold_for_recall(y, proba, target=0.8) == 0.35  # 4 of the 5 positives
+    assert threshold_for_recall(y, proba, target=0.6) == 0.5
+    assert threshold_for_recall(y, proba, target=1.0) == 0.05
+
+
+def test_wilson_interval_matches_a_known_value():
+    low, high = wilson_interval(40, 50)
+    assert low == pytest.approx(0.670, abs=0.001)
+    assert high == pytest.approx(0.888, abs=0.001)
+
+
+def test_compare_top_two_counts_folds_won():
+    scores = {
+        "a": {"pr_auc": np.array([0.3, 0.1, 0.3, 0.3])},
+        "b": {"pr_auc": np.array([0.2, 0.2, 0.2, 0.2])},
+        "c": {"pr_auc": np.array([0.0, 0.0, 0.0, 0.0])},
+    }
+    assert compare_top_two(scores) == {
+        "best": "a",
+        "runner_up": "b",
+        "mean_difference": 0.05,
+        "folds_won": 3,
+        "folds": 4,
+    }
+
+
+def test_evaluate_on_test_uses_the_given_threshold(synthetic_df):
     x, y = synthetic_df[FEATURES], synthetic_df[TARGET]
     pipe = build_models()["logistic_regression"].fit(x, y)
-    res = evaluate_on_test(pipe, x, y)
-    cm = res["confusion_matrix"]
-    assert sum(cm.values()) == len(y)
-    assert 0 <= res["pr_auc"] <= 1
+    everyone = evaluate_on_test(pipe, x, y, threshold=0.0)
+    nobody = evaluate_on_test(pipe, x, y, threshold=1.1)
+    assert (everyone["recall"], everyone["flagged"]) == (1.0, 1.0)
+    assert (nobody["recall"], nobody["flagged"]) == (0.0, 0.0)
+    assert sum(everyone["confusion_matrix"].values()) == len(y)
+
+
+def test_logistic_regression_probabilities_match_the_stroke_rate(synthetic_df):
+    x, y = synthetic_df[FEATURES], synthetic_df[TARGET]
+    proba = build_models()["logistic_regression"].fit(x, y).predict_proba(x)[:, 1]
+    assert proba.mean() == pytest.approx(y.mean(), abs=0.01)
+
+
+def test_run_training_end_to_end_never_uses_test_rows_to_choose(synthetic_df, tmp_path):
+    metrics = run_training(synthetic_df, tmp_path)
+
+    assert json.loads((tmp_path / "metrics.json").read_text()) == metrics
+    assert metrics["best_model"] in (tmp_path / "model_report.md").read_text()
+    assert (tmp_path / "figures" / "model_test_results.png").stat().st_size > 0
+
+    # Scramble the test patients' features only. Everything chosen must stay the same.
+    changed = synthetic_df.copy()
+    _, x_test, _, _ = split_data(changed)
+    changed.loc[x_test.index, "age"] = 1.0
+    after = run_training(changed, tmp_path)
+    for key in ("cv", "comparison", "best_model", "threshold"):
+        assert after[key] == metrics[key]
+    assert after["test"] != metrics["test"]

@@ -14,9 +14,10 @@ flowchart LR
     B --> C[Clean]
     C --> D[EDA tables and figures]
     C --> E[Stratified 80/20 split]
-    E --> F[5-fold stratified CV on train<br/>impute, scale, encode inside pipeline]
+    E --> F[5-fold stratified CV on train, repeated 10 times<br/>impute, scale, encode inside pipeline]
     F --> G[Pick best model by PR-AUC]
-    G --> H[Score once on held-out test set]
+    G --> T[Choose threshold for 80% recall<br/>on out-of-fold training predictions]
+    T --> H[Score on held-out test set]
     D --> I[reports/]
     H --> I
 ```
@@ -27,6 +28,8 @@ Key decisions (each also documented in code):
 - **Binary columns stay numeric** (0/1) for modelling; "No"/"Yes" labels are used for display only.
 - **One gender "Other" row is dropped**: a single example cannot be learned and breaks one-hot encoding in cross-validation folds.
 - **"Unknown" smoking status (1,544 rows) is kept** as its own category rather than guessed.
+- **No class weighting.** An earlier version used `class_weight="balanced"`, which ranked patients just as well but predicted an average risk of 32.5% when the real stroke rate is 4.9%. The imbalance is handled by choosing the decision threshold instead, so the predicted risks can be read as risks.
+- **The threshold is chosen, not assumed.** It is the highest one that catches 80% of strokes in out-of-fold predictions on the training set. The test set plays no part in choosing it.
 
 ## Key findings
 
@@ -41,21 +44,27 @@ Stroke is rare here: 249 of 5,109 patients (4.9%). Full tables are in [`reports/
 
 ## Model results
 
-Models: a stratified dummy baseline, logistic regression (`class_weight="balanced"`) and histogram gradient boosting (`class_weight="balanced"`). Cross-validation uses the 4,087-row training split; the best model by mean CV PR-AUC is scored once on the 1,022-row held-out test set (50 strokes). Full detail: [`reports/model_report.md`](reports/model_report.md) and [`reports/metrics.json`](reports/metrics.json).
+Models: a baseline that predicts the average stroke rate for everyone, logistic regression and histogram gradient boosting. Cross-validation uses the 4,087-row training split; the model with the best mean PR-AUC is then scored on the 1,022-row held-out test set (50 strokes). Full detail: [`reports/model_report.md`](reports/model_report.md) and [`reports/metrics.json`](reports/metrics.json).
 
-| Model (5-fold CV, mean) | ROC-AUC | PR-AUC | Recall | Precision |
-|---|---|---|---|---|
-| Dummy baseline | 0.502 | 0.049 | 0.050 | 0.053 |
-| Logistic regression | **0.839** | **0.192** | 0.819 | 0.139 |
-| Hist. gradient boosting | 0.815 | 0.182 | 0.271 | 0.194 |
+| Model (5-fold CV repeated 10 times, mean ± std) | ROC-AUC | PR-AUC | Brier score (lower is better) |
+|---|---|---|---|
+| Baseline | 0.500 | 0.049 | 0.046 |
+| Logistic regression | **0.838 ± 0.022** | **0.182 ± 0.029** | **0.043 ± 0.001** |
+| Hist. gradient boosting | 0.822 ± 0.020 | 0.178 ± 0.029 | 0.047 ± 0.002 |
 
-**Held-out test (logistic regression, threshold 0.5):** ROC-AUC 0.839, PR-AUC 0.259, recall 0.800 (40 of 50 strokes found), precision 0.135 (257 false alarms among 972 non-stroke patients).
+**Held-out test (logistic regression, flagging patients at 5.1% predicted risk or more):**
+- It finds 41 of 50 strokes: recall 82%, with a 95% interval of 69% to 90%.
+- It flags 30% of patients, and 13.5% of those had a stroke (263 false alarms among 972 non-stroke patients).
+- The average predicted risk is 5.0%, against an actual rate of 4.9%.
+- ROC-AUC 0.839, PR-AUC 0.270, Brier score 0.041.
 
-![Confusion matrix and PR curve](reports/figures/model_test_results.png)
+![Confusion matrix, PR curve and calibration](reports/figures/model_test_results.png)
 
-The models clearly beat chance (CV PR-AUC about 4x the 0.049 baseline, 5x on the small test set), but precision is low: at this threshold most flagged patients did not have a stroke. That trade-off is typical of rare outcomes with weak features and is exactly why accuracy is the wrong yardstick here.
+The model clearly beats chance (CV PR-AUC is almost 4 times the 0.049 baseline), but precision is low: most flagged patients did not have a stroke. That trade-off is typical of rare outcomes with weak features and is exactly why accuracy is the wrong yardstick here.
 
-Logistic regression and gradient boosting are statistically indistinguishable on PR-AUC: the gap (0.192 vs 0.182) is about a quarter of one fold-to-fold standard deviation (0.044 and 0.036). The pipeline picks the higher mean, and logistic regression is also the simpler model to explain. Its much higher recall (0.82 vs 0.27) mostly reflects where the 0.5 threshold falls for each model, not a better model.
+Logistic regression and gradient boosting are too close to separate on PR-AUC: logistic regression wins 27 of 50 folds, by 0.005 on average. The pipeline picks the higher mean, and logistic regression is also the simpler model to explain. Its predicted risks are better too: gradient boosting's Brier score is slightly worse than the baseline's.
+
+The test set had already been scored once by the earlier version with class weighting and a 0.5 threshold, which found 40 of the 50 strokes. The changes since then were chosen on training data only, but this is not a first look at the test set.
 
 ### Why PR-AUC and recall rather than accuracy?
 Always predicting "no stroke" scores about 95% accuracy while finding nobody. PR-AUC (average precision) focuses on the rare positive class, and a no-skill model scores roughly the prevalence (0.049), which makes the baseline easy to interpret. Recall shows how many strokes are caught. ROC-AUC is reported too but looks flattering on imbalanced data.
@@ -111,14 +120,13 @@ The CSV is **not committed** to this repository: its Kaggle licence is listed as
 - Cross-sectional data: associations only, no causal claims or timing of events.
 - "Unknown" smoking status is a large, ill-defined group, and age confounds several raw comparisons.
 - No external validation; the data's origin and collection process are not well documented.
-- Default 0.5 threshold with low precision; not tuned or calibrated.
+- Precision is low at the chosen threshold. The 80% recall target is a project choice, not a clinical one.
 
 ## Next steps
 
 - Track experiments with MLflow.
-- Calibrate predicted probabilities and tune the decision threshold for a chosen recall target.
 - Add SHAP explanations for the models.
-- Repeat cross-validation with more seeds to quantify variance, and try regularisation or feature engineering.
+- Try regularisation or feature engineering.
 
 ## Licence
 

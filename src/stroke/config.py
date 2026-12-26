@@ -11,6 +11,8 @@ FIGURES_DIR = REPORTS_DIR / "figures"
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
 CV_FOLDS = 5
+CV_REPEATS = 10
+TARGET_RECALL = 0.8  # the decision threshold is chosen to catch this share of strokes
 
 TARGET = "stroke"
 NUMERIC = ["age", "avg_glucose_level", "bmi"]
