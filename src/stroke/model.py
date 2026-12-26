@@ -358,8 +358,13 @@ def write_model_report(metrics: dict[str, object], path: Path) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def run_training(df: pd.DataFrame, reports_dir: Path = REPORTS_DIR) -> dict[str, object]:
-    """Compare models by CV, choose a threshold, evaluate once on the test set, write reports."""
+def run_training(
+    df: pd.DataFrame, reports_dir: Path = REPORTS_DIR, track: bool = False
+) -> dict[str, object]:
+    """Compare models by CV, choose a threshold, evaluate once on the test set, write reports.
+
+    With ``track``, the run is also logged to a local MLflow store.
+    """
     x_train, x_test, y_train, y_test = split_data(df)
     models = build_models()
     scores = cross_validate_models(models, x_train, y_train)
@@ -385,10 +390,16 @@ def run_training(df: pd.DataFrame, reports_dir: Path = REPORTS_DIR) -> dict[str,
         "odds_ratios": odds_ratios(models["logistic_regression"], x_train, y_train),
     }
     reports_dir.mkdir(parents=True, exist_ok=True)
-    (reports_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", "utf-8")
-    plot_test_results(
-        best, x_test, y_test, threshold, reports_dir / "figures" / "model_test_results.png"
-    )
-    plot_odds_ratios(metrics["odds_ratios"], reports_dir / "figures" / "model_odds_ratios.png")
-    write_model_report(metrics, reports_dir / "model_report.md")
+    metrics_path = reports_dir / "metrics.json"
+    report_path = reports_dir / "model_report.md"
+    results_figure = reports_dir / "figures" / "model_test_results.png"
+    odds_figure = reports_dir / "figures" / "model_odds_ratios.png"
+    metrics_path.write_text(json.dumps(metrics, indent=2) + "\n", "utf-8")
+    plot_test_results(best, x_test, y_test, threshold, results_figure)
+    plot_odds_ratios(metrics["odds_ratios"], odds_figure)
+    write_model_report(metrics, report_path)
+    if track:
+        from stroke.tracking import log_run  # MLflow is optional and slow to import
+
+        log_run(metrics, best, CV_REPEATS, [metrics_path, report_path, results_figure, odds_figure])
     return metrics
