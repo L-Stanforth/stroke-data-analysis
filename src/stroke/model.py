@@ -54,6 +54,7 @@ from stroke.config import (
     TARGET_RECALL,
     TEST_SIZE,
 )
+from stroke.explain import odds_ratios, plot_odds_ratios
 
 plt.switch_backend("Agg")  # headless backend: no display needed (CI, servers)
 logger = logging.getLogger(__name__)
@@ -310,6 +311,26 @@ def write_model_report(metrics: dict[str, object], path: Path) -> None:
         "",
         "![Confusion matrix, PR curve and calibration](figures/model_test_results.png)",
         "",
+        "## What the model links to stroke",
+        "",
+        "Odds ratios from the logistic regression, fitted on the training set, with 95% bootstrap "
+        "intervals. Above 1 means higher odds of stroke with the other factors held equal. If the "
+        "interval includes 1, the data doesn't show a clear link. Categories are compared with "
+        "the most common one.",
+        "",
+        "| Factor | Odds ratio | 95% interval |",
+        "|---|---|---|",
+        *(
+            f"| {row['factor']} | {row['odds_ratio']:.2f} | {row['low']:.2f} to {row['high']:.2f} |"
+            for row in metrics["odds_ratios"]
+        ),
+        "",
+        "![Odds ratios](figures/model_odds_ratios.png)",
+        "",
+        "These are associations, not causes: the data can't show that changing a factor would "
+        "change the risk. The model also shrinks its estimates towards no link, so ratios for very "
+        "small groups look more certain than they are.",
+        "",
         "## Why not accuracy?",
         "",
         f"Only about {prevalence:.1%} of patients had a stroke, so a model that "
@@ -361,11 +382,13 @@ def run_training(df: pd.DataFrame, reports_dir: Path = REPORTS_DIR) -> dict[str,
         "cv": cv_results,
         "comparison": compare_top_two(scores),
         "test": test_results,
+        "odds_ratios": odds_ratios(models["logistic_regression"], x_train, y_train),
     }
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", "utf-8")
     plot_test_results(
         best, x_test, y_test, threshold, reports_dir / "figures" / "model_test_results.png"
     )
+    plot_odds_ratios(metrics["odds_ratios"], reports_dir / "figures" / "model_odds_ratios.png")
     write_model_report(metrics, reports_dir / "model_report.md")
     return metrics

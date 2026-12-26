@@ -1,9 +1,11 @@
 import json
+from functools import partial
 
 import numpy as np
 import pytest
 
 from stroke.config import FEATURES, TARGET
+from stroke.explain import odds_ratios
 from stroke.model import (
     build_models,
     build_preprocessor,
@@ -118,7 +120,12 @@ def test_logistic_regression_probabilities_match_the_stroke_rate(synthetic_df):
     assert proba.mean() == pytest.approx(y.mean(), abs=0.01)
 
 
-def test_run_training_end_to_end_never_uses_test_rows_to_choose(synthetic_df, tmp_path):
+def test_run_training_end_to_end_never_uses_test_rows_to_choose(
+    synthetic_df, tmp_path, monkeypatch
+):
+    # Fewer repeats are enough here, and much faster.
+    monkeypatch.setattr("stroke.model.CV_REPEATS", 2)
+    monkeypatch.setattr("stroke.model.odds_ratios", partial(odds_ratios, resamples=20))
     metrics = run_training(synthetic_df, tmp_path)
 
     assert json.loads((tmp_path / "metrics.json").read_text()) == metrics
@@ -130,6 +137,6 @@ def test_run_training_end_to_end_never_uses_test_rows_to_choose(synthetic_df, tm
     _, x_test, _, _ = split_data(changed)
     changed.loc[x_test.index, "age"] = 1.0
     after = run_training(changed, tmp_path)
-    for key in ("cv", "comparison", "best_model", "threshold"):
+    for key in ("cv", "comparison", "best_model", "threshold", "odds_ratios"):
         assert after[key] == metrics[key]
     assert after["test"] != metrics["test"]

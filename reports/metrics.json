@@ -77,5 +77,97 @@
       "false_negative": 9,
       "true_positive": 41
     }
-  }
+  },
+  "odds_ratios": [
+    {
+      "factor": "Age, per 10 years",
+      "odds_ratio": 2.04,
+      "low": 1.85,
+      "high": 2.28
+    },
+    {
+      "factor": "Hypertension",
+      "odds_ratio": 1.67,
+      "low": 1.16,
+      "high": 2.34
+    },
+    {
+      "factor": "Smoking: smokes vs never smoked",
+      "odds_ratio": 1.37,
+      "low": 0.87,
+      "high": 2.17
+    },
+    {
+      "factor": "Ever married: No vs Yes",
+      "odds_ratio": 1.28,
+      "low": 0.75,
+      "high": 1.96
+    },
+    {
+      "factor": "Smoking: formerly smoked vs never smoked",
+      "odds_ratio": 1.25,
+      "low": 0.84,
+      "high": 1.78
+    },
+    {
+      "factor": "Average glucose, per 50 mg/dL",
+      "odds_ratio": 1.23,
+      "low": 1.08,
+      "high": 1.39
+    },
+    {
+      "factor": "Heart disease",
+      "odds_ratio": 1.18,
+      "low": 0.79,
+      "high": 1.71
+    },
+    {
+      "factor": "Smoking: Unknown vs never smoked",
+      "odds_ratio": 1.17,
+      "low": 0.75,
+      "high": 1.74
+    },
+    {
+      "factor": "Work type: children vs Private",
+      "odds_ratio": 1.06,
+      "low": 0.41,
+      "high": 3.03
+    },
+    {
+      "factor": "Gender: Male vs Female",
+      "odds_ratio": 1.05,
+      "low": 0.76,
+      "high": 1.43
+    },
+    {
+      "factor": "BMI, per 5 points",
+      "odds_ratio": 1.0,
+      "low": 0.9,
+      "high": 1.12
+    },
+    {
+      "factor": "Work type: Govt_job vs Private",
+      "odds_ratio": 0.97,
+      "low": 0.62,
+      "high": 1.43
+    },
+    {
+      "factor": "Residence: Rural vs Urban",
+      "odds_ratio": 0.9,
+      "low": 0.65,
+      "high": 1.2
+    },
+    {
+      "factor": "Work type: Never_worked vs Private",
+      "odds_ratio": 0.84,
+      "low": 0.62,
+      "high": 1.12
+    },
+    {
+      "factor": "Work type: Self-employed vs Private",
+      "odds_ratio": 0.78,
+      "low": 0.54,
+      "high": 1.11
+    }
+  ]
 }
